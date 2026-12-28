@@ -1,14 +1,15 @@
 # TerraformによるAWSインフラ構築
 
 ## 目的
-> [!NOTE]
-> 本リポジトリは個人学習を目的とした構築・検証の記録であり、本番環境での動作や安全性を保証するものではありません
 
-Terraformを用いて、AWS上に3層アーキテクチャを構築し、学習成果として記録する
+以前手動で構築したAWS環境をTerraformでコード化し、IaCによるインフラ構築への理解を深める
 
-以前構築したAWS環境をコード化し、Terraformによるインフラ構築の理解を深め、前回の課題である可用性を意識したAWS環境を構築する
+また、前回の課題を踏まえ、NAT Gatewayの冗長化とRDSのマルチAZ化を行い、可用性を高めた構成の構築・検証を行う
 
 ※ AWSマネジメントコンソールによる構築記録は[こちら](https://github.com/n-labroom/portfolio)
+
+> [!NOTE]
+> 本リポジトリは個人学習を目的とした構築・検証の記録であり、本番環境での動作や安全性を保証するものではありません
 
 ## 前回構成からの改善点
 
@@ -18,8 +19,10 @@ Terraformを用いて、AWS上に3層アーキテクチャを構築し、学習�
 | NAT Gateway | 1台 | 各AZに1台（計2台） | 単一障害点の削減 |
 | Amazon RDS | Single-AZ | Multi-AZ | 可用性の向上 |
 
+
 ## 構成図
 <img src="images/architecture.png" alt="AWS構成図" width="600">
+
 
 ## 使用技術
 
@@ -47,24 +50,25 @@ aws-terraform-portfolio/
 ├── variables.tf           # 変数定義
 ├── network.tf             # VPC・サブネット・ルーティング
 ├── security_groups.tf     # セキュリティグループ
-├── iam.tf                 # IAM関連設定
-├── ec2.tf                 # EC2設定
+├── iam.tf                 # IAM関連
+├── ec2.tf                 # EC2関連
 ├── user_data.sh           # EC2の初期設定
-├── alb.tf                 # ALB設定
-├── rds.tf                 # RDS設定
+├── alb.tf                 # ALB関連
+├── rds.tf                 # RDS関連
 ├── certificate.tf         # ACM証明書関連
 ├── dns.tf                 # Route 53のDNS設定
 └── images/　　　　　　     # 構成図・動作確認・検証結果の画像
 ```
 
+
 ## 構築手順
 
 ### 1. 事前準備
 
-- AWS CLI・Terraform・Git・VS Codeの準備
-- IAMユーザーの作成（コンソール）とアクセスキーの発行
+- AWS CLI・Terraform・VS Codeの準備
+- IAMユーザーの作成とアクセスキーの発行（コンソール画面で）
 - AWS CLIの認証設定
-- Terraform State管理用のS3バケットの作成
+- Terraform State管理用のS3バケットの作成（コンソール画面で）
 - Route 53ホストゾーン（今回は既存のものを再利用）
 
 ### 2. Terraformの初期化
@@ -92,9 +96,9 @@ terraform plan
 
 ![terraform planの実行結果](./images/terraform-plan.png)
 
-#### 5. AWS環境の構築
+### 5. AWS環境の構築
 
-実行計画を確認したうえで、AWSリソースの構築を実行した
+構築計画を確認したうえで、AWSリソースの構築を実行した
 
 ```bash
 terraform apply
@@ -107,6 +111,7 @@ terraform apply
 ![terraform applyの実行結果（再構築時）](./images/terraform-apply.png)
 
 ※ エラーの詳細と対応については、後述の「発生した問題と対応」に記載
+
 
 ## 動作確認
 
@@ -222,7 +227,9 @@ AWSマネジメントコンソールから、フェイルオーバーを伴うRD
 | 利用可能になるまでの時間 | 約1分30秒 |
 | 同一エンドポイントでの再接続 | 成功 |
 | テストデータの保持 | 確認済み |
+
 ※ 構成図のRDSのプライマリ・スタンバイの配置は一例であり、固定ではない
+
 
 ## リソースの削除
 
@@ -235,6 +242,8 @@ terraform destroy
 構築した43個のリソースが正常に削除されたことを確認した
 
 ![リソースの削除結果](./images/terraform-destroy.png)
+
+AWSマネジメントコンソールでも、EC2・RDS・NAT Gateway・ALBなど、リソースが削除されていることを目視で確認した
 
 ## 発生した問題と対応
 
@@ -273,11 +282,14 @@ terraform apply -replace="aws_instance.ec2_a"
 
 再作成後、Nginxが正常に起動していることを確認した
 
+
 ## 今回の学び
 
-- 手動構築とIaCにおけるリソースの設定方法や依存関係の違い
-- 公式ドキュメントを参照した設定値・検索条件の選定
-- 公式ドキュメントや類似事例を参照し、障害原因や解決方法への理解を深めることの重要性
+- 手動構築とIaCの両方を経験することで、リソースの設定方法や依存関係への理解が深まった
+- 環境の再構築を通じて、インフラをコード化するメリットを実感した
+- NAT Gatewayの冗長化とRDSのフェイルオーバー検証を通じて、可用性を考慮した設計や動作への理解が深まった
+- 公式ドキュメントや類似事例を参照し、必要な設定やエラーの解決方法を調査することの重要性を学んだ
+
 
 ## 今後の課題
 
