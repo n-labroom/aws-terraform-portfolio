@@ -65,6 +65,7 @@ aws-terraform-portfolio/
 ├── dns.tf                 # Route 53のDNS設定
 └── images/　　　　　　     # 構成図・動作確認・検証結果の画像
 ```
+
 <br><br>
 
 ## 構築手順
@@ -76,6 +77,7 @@ aws-terraform-portfolio/
 - AWS CLIの認証設定
 - Terraform State管理用のS3バケットの作成（コンソール画面で）
 - Route 53ホストゾーン（今回は既存のものを再利用）
+
 <br>
 
 ### 2. Terraformの初期化
@@ -85,6 +87,7 @@ AWS Providerの取得とS3バックエンドの初期化を実施した
 ```bash
 terraform init
 ```
+
 <br>
 
 ### 3. 設定ファイルの整形・検証
@@ -104,6 +107,7 @@ terraform plan
 ```
 
 ![terraform planの実行結果](./images/terraform-plan.png)
+
 <br>
 
 ### 5. AWS環境の構築
@@ -121,6 +125,7 @@ terraform apply
 ![terraform applyの実行結果（再構築時）](./images/terraform-apply.png)
 
 ※ エラーの詳細と対応については、後述の「発生した問題と対応」に記載
+
 <br><br>
 
 ## 動作確認
@@ -140,6 +145,7 @@ curl https://checkip.amazonaws.com
 - SSM Agentがインストールされ、稼働していること（Amazon Linux 2023の公式AMIには標準搭載）
 - SSM接続に必要なIAMロールの付与（AWS管理ポリシー `AmazonSSMManagedInstanceCore` を使用）
 - Systems ManagerへのHTTPS通信経路が確保されていること（今回はNAT Gatewayを利用）
+
 <br>
 
 ### 2. Nginxの起動確認
@@ -151,6 +157,7 @@ systemctl status nginx
 ```
 
 2台とも `Active: active (running)` と表示され、Nginxが正常に稼働していることを確認した
+
 <br>
 
 ### 3. ALBのヘルスチェック確認
@@ -160,6 +167,7 @@ AWSマネジメントコンソールからターゲットグループの状態�
 各AZに配置した2台のEC2が `Healthy` となっており、ALBのヘルスチェックが正常に通過していることを確認しら
 
 ![ALBのヘルスチェック結果](./images/alb-health-check.png)
+
 <br>
 
 ### 4. ALB経由のHTTPSアクセス・負荷分散の確認
@@ -177,6 +185,7 @@ ACMで発行したSSL/TLS証明書をALBに設定し、Route 53で設定した�
 **ap-northeast-1c**
 
 ![EC2 1cへのアクセス結果](./images/alb-1c.png)
+
 <br>
 
 ### 5. RDSへの接続確認
@@ -196,6 +205,7 @@ SHOW DATABASES;
 ![RDSへの接続・SQL実行結果](./images/rds-databases.png)
 
 作成したデータベース `terraformdb` が表示され、EC2からRDSへの接続およびSQLの実行が正常に行えることを確認した
+
 <br>
 
 ### 6. RDSのフェイルオーバー検証
@@ -222,6 +232,7 @@ SELECT * FROM test_data;
 ```
 
 ![フェイルオーバー前のデータ](./images/rds-before-failover.png)
+
 <br>
 
 #### 6-2. フェイルオーバーの実行と確認
@@ -244,6 +255,7 @@ AWSマネジメントコンソールから、フェイルオーバーを伴うRD
 | テストデータの保持 | 確認済み |
 
 ※ 構成図のRDSのプライマリ・スタンバイの配置は一例であり、固定ではない
+
 <br><br>
 
 ## リソースの削除
@@ -259,6 +271,7 @@ terraform destroy
 ![リソースの削除結果](./images/terraform-destroy.png)
 
 AWSマネジメントコンソールでも、EC2・RDS・NAT Gateway・ALBなど、リソースが削除されていることを目視で確認した
+
 <br><br>
 
 ## 発生した問題と対応
@@ -297,6 +310,7 @@ terraform apply -replace="aws_instance.ec2_a"
 ```
 
 再作成後、Nginxが正常に起動していることを確認した
+
 <br><br>
 
 ## 今回の学び
@@ -305,6 +319,7 @@ terraform apply -replace="aws_instance.ec2_a"
 - 環境の再構築を通じて、インフラをコード化するメリットを実感した
 - NAT Gatewayの冗長化とRDSのフェイルオーバー検証を通じて、可用性を考慮した設計や動作への理解が深まった
 - 公式ドキュメントや類似事例を参照し、必要な設定やエラーの解決方法を調査することの重要性を学んだ
+
 <br><br>
 
 ## 今後の課題
@@ -312,6 +327,7 @@ terraform apply -replace="aws_instance.ec2_a"
 - depends_onを活用したリソース間の依存関係の明示と構築順序の見直しを行う
 - 変数の活用範囲を広げ、モジュール化によって管理や再利用がしやすいコードに改善する
 - コンテナやサーバーレス、監視サービスなど、これまで使用したことのないAWSサービスを組み合わせた構築・検証する
+
 <br><br>
 
 ## 参考資料
