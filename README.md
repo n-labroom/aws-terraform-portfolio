@@ -8,6 +8,8 @@
 
 ※ AWSマネジメントコンソールによる構築記録は[こちら](https://github.com/n-labroom/portfolio)
 
+<br>
+
 > [!NOTE]
 > 本リポジトリは個人学習を目的とした構築・検証の記録であり、本番環境での動作や安全性を保証するものではありません
 
@@ -19,7 +21,9 @@
 | インフラ構築 | 手動構築 | Terraform | 構築の自動化・再現性の向上 |
 | NAT Gateway | 1台 | 各AZに1台（計2台） | 単一障害点の削減 |
 | Amazon RDS | Single-AZ | Multi-AZ | 可用性の向上 |
+
 <br><br>
+
 ## 構成図
 <img src="images/architecture.png" alt="AWS構成図" width="600">
 <br><br>
@@ -37,6 +41,7 @@
 | OS | Amazon Linux | 2023 |
 | Webサーバー | Nginx | バージョン指定なし |
 | データベース | MySQL（Amazon RDS） | 8.4.13 
+
 <br><br>
 
 ## ファイル構成
@@ -70,6 +75,7 @@ aws-terraform-portfolio/
 - AWS CLIの認証設定
 - Terraform State管理用のS3バケットの作成（コンソール画面で）
 - Route 53ホストゾーン（今回は既存のものを再利用）
+<br>
 
 ### 2. Terraformの初期化
 
@@ -78,6 +84,7 @@ AWS Providerの取得とS3バックエンドの初期化を実施した
 ```bash
 terraform init
 ```
+<br>
 
 ### 3. 設定ファイルの整形・検証
 
@@ -85,6 +92,7 @@ terraform init
 terraform fmt
 terraform validate
 ```
+<br>
 
 ### 4. 構築計画の確認
 
@@ -95,6 +103,7 @@ terraform plan
 ```
 
 ![terraform planの実行結果](./images/terraform-plan.png)
+<br>
 
 ### 5. AWS環境の構築
 
@@ -130,6 +139,7 @@ curl https://checkip.amazonaws.com
 - SSM Agentがインストールされ、稼働していること（Amazon Linux 2023の公式AMIには標準搭載）
 - SSM接続に必要なIAMロールの付与（AWS管理ポリシー `AmazonSSMManagedInstanceCore` を使用）
 - Systems ManagerへのHTTPS通信経路が確保されていること（今回はNAT Gatewayを利用）
+<br>
 
 ### 2. Nginxの起動確認
 
@@ -140,6 +150,7 @@ systemctl status nginx
 ```
 
 2台とも `Active: active (running)` と表示され、Nginxが正常に稼働していることを確認した
+<br>
 
 ### 3. ALBのヘルスチェック確認
 
@@ -148,6 +159,7 @@ AWSマネジメントコンソールからターゲットグループの状態�
 各AZに配置した2台のEC2が `Healthy` となっており、ALBのヘルスチェックが正常に通過していることを確認しら
 
 ![ALBのヘルスチェック結果](./images/alb-health-check.png)
+<br>
 
 ### 4. ALB経由のHTTPSアクセス・負荷分散の確認
 
@@ -164,7 +176,7 @@ ACMで発行したSSL/TLS証明書をALBに設定し、Route 53で設定した�
 **ap-northeast-1c**
 
 ![EC2 1cへのアクセス結果](./images/alb-1c.png)
-
+<br>
 
 ### 5. RDSへの接続確認
 
@@ -183,6 +195,7 @@ SHOW DATABASES;
 ![RDSへの接続・SQL実行結果](./images/rds-databases.png)
 
 作成したデータベース `terraformdb` が表示され、EC2からRDSへの接続およびSQLの実行が正常に行えることを確認した
+<br>
 
 ### 6. RDSのフェイルオーバー検証
 
@@ -208,6 +221,7 @@ SELECT * FROM test_data;
 ```
 
 ![フェイルオーバー前のデータ](./images/rds-before-failover.png)
+<br>
 
 #### 6-2. フェイルオーバーの実行と確認
 
